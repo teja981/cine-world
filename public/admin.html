@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Cine World · Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;600;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #060914;
+      --card: #0d111d;
+      --card2: #121829;
+      --ac: #f7b731;
+      --tx: #fff;
+      --mu: #8b93a7;
+      --ln: #ffffff1a;
+      --ok: #2fb86b;
+      --bad: #ef4b5b;
+      --info: #2f8cff
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      -webkit-tap-highlight-color: transparent
+    }
+
+    html,
+    body {
+      background: var(--bg);
+      color: var(--tx);
+      font-family: Manrope, system-ui, sans-serif;
+      font-size: 14px
+    }
+
+    body {
+      min-height: 100vh
+    }
+
+    .an {
+      font-family: Anton, Impact, sans-serif;
+      letter-spacing: .5px;
+      text-transform: uppercase
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 0;
+      background: none
+    }
+
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: var(--tx);
+      background: #ffffff0d;
+      border: 1px solid var(--ln);
+      border-radius: 10px;
+      padding: 10px 12px;
+      width: 100%;
+      outline: none
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--ac)
+    }
+
+    select option {
+      background: #0d111d
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--mu);
+      margin-bottom: 6px;
+      font-weight: 600
+    }
+
+    .b {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--ln);
+      background: #ffffff0d;
+      font-weight: 700;
+      transition: .2s
+    }
+
+    .b:hover {
+      background: #ffffff1a
+    }
+
+    .b.p {
+      background: var(--ac);
+      color: #000;
+      border-color: var(--ac)
+    }
+
+    .b.p:hover {
+      filter: brightness(1.1)
+    }
+
+    .b.d {
+      color: var(--bad);
+      border-color: #ef4b5b55
+    }
+
+    .b.s {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px
+    }
+
+    .hide {
+      display: none !important
+    }
+
+    /* login */
+    #lg {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(80% 50% at 50% 0, #1d4e9a55, #060914 70%)
+    }
+
+    .lgc {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 18px;
+      padding: 28px
+    }
+
+    .lgc h1 {
+      font-size: 30px;
+      margin: 10px 0 4px
+    }
+
+    .lgc p {
+      color: var(--mu);
+      margin-bottom: 18px
+    }
+
+    .lb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--ac);
+      display: grid;
+      place-items: center;
+      color: #000;
+      font-size: 22px
+    }
+
+    .err {
+      color: var(--bad);
+      font-size: 12px;
+      min-height: 18px;
+      margin: 8px 0
+    }
+
+    /* shell */
+    #app {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      min-height: 100vh
+    }
+
+    aside {
+      background: #080c18;
+      border-right: 1px solid var(--ln);
+      padding: 18px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 4px
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      padding: 4px 8px 18px
+    }
+
+    .brand .lb {
+      width: 34px;
+      height: 34px;
+      font-size: 17px;
+      border-radius: 10px
+    }
+
+    .nv {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      color: var(--mu);
+      font-weight: 700;
+      text-align: left;
+      width: 100%
+    }
+
+    .nv:hover {
+      background: #ffffff0d;
+      color: #fff
+    }
+
+    .nv.a {
+      background: #f7b7311f;
+      color: var(--ac)
+    }
+
+    .sp {
+      flex: 1
+    }
+
+    main {
+      padding: 24px;
+      max-width: 1200px;
+      width: 100%
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap
+    }
+
+    .top h2 {
+      font-size: 30px;
+      flex: 1
+    }
+
+    .mb {
+      display: none
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 16px;
+      padding: 18px
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px
+    }
+
+    .g4 {
+      grid-template-columns: repeat(4, 1fr)
+    }
+
+    .g2 {
+      grid-template-columns: 1fr 1fr
+    }
+
+    .kpi small {
+      color: var(--mu);
+      font-weight: 700;
+      letter-spacing: .5px;
+      font-size: 11px;
+      text-transform: uppercase
+    }
+
+    .kpi b {
+      display: block;
+      font-family: Anton, Impact, sans-serif;
+      font-size: 32px;
+      margin-top: 6px;
+      letter-spacing: .5px
+    }
+
+    .kpi i {
+      font-style: normal;
+      font-size: 12px;
+      color: var(--ok)
+    }
+
+    h3 {
+      font-size: 16px;
+      margin-bottom: 12px
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    th {
+      font-size: 11px;
+      color: var(--mu);
+      text-align: left;
+      padding: 10px 8px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      border-bottom: 1px solid var(--ln)
+    }
+
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #ffffff0d;
+      vertical-align: middle
+    }
+
+    tr:hover td {
+      background: #ffffff05
+    }
+
+    .tw {
+      overflow-x: auto
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800
+    }
+
+    .tag.ok {
+      background: #2fb86b25;
+      color: var(--ok)
+    }
+
+    .tag.bad {
+      background: #ef4b5b25;
+      color: var(--bad)
+    }
+
+    .tag.in {
+      background: #2f8cff25;
+      color: var(--info)
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 9px 0
+    }
+
+    .bar span {
+      width: 110px;
+      color: var(--mu);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .bar div {
+      flex: 1;
+      height: 12px;
+      background: #ffffff0d;
+      border-radius: 99px;
+      overflow: hidden
+    }
+
+    .bar div i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #f7b731, #ff7a3a);
+      border-radius: 99px
+    }
+
+    .bar em {
+      font-style: normal;
+      font-weight: 800;
+      width: 70px;
+      text-align: right
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .f2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .f1 {
+      margin-bottom: 12px
+    }
+
+    .mv {
+      display: flex;
+      gap: 14px;
+      align-items: center
+    }
+
+    .pst {
+      width: 54px;
+      height: 80px;
+      border-radius: 8px;
+      background: linear-gradient(160deg, #222, #666);
+      background-size: cover;
+      background-position: center;
+      flex: none;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      text-align: center;
+      color: #fff;
+      padding: 4px;
+      overflow: hidden
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 99px;
+      background: #ffffff0d;
+      border: 1px solid var(--ln);
+      margin: 0 6px 6px 0;
+      font-weight: 700;
+      font-size: 12px
+    }
+
+    .chip button {
+      color: var(--bad);
+      font-size: 14px;
+      line-height: 1
+    }
+
+    .note {
+      background: #f7b7311a;
+      border: 1px solid #f7b73144;
+      color: #ffd98a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px
+    }
+
+    /* modal + toast */
+    #md {
+      position: fixed;
+      inset: 0;
+      background: #000b;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 50
+    }
+
+    .mdc {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow: auto;
+      background: var(--card);
+      border: 1px solid var(--ln);
+      border-radius: 18px;
+      padding: 22px
+    }
+
+    .mdc h3 {
+      font-size: 20px;
+      margin-bottom: 14px
+    }
+
+    #ts {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: var(--ac);
+      color: #000;
+      font-weight: 800;
+      padding: 11px 18px;
+      border-radius: 12px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: .3s
+    }
+
+    #ts.on {
+      opacity: 1
+    }
+
+    @media(max-width:900px) {
+      #app {
+        grid-template-columns: 1fr
+      }
+
+      aside {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 240px;
+        z-index: 40;
+        transform: translateX(-100%);
+        transition: .25s
+      }
+
+      aside.open {
+        transform: none
+      }
+
+      .mb {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--ln);
+        border-radius: 12px
+      }
+
+      .g4 {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .g2 {
+        grid-template-columns: 1fr
+      }
+
+      main {
+        padding: 16px
+      }
+    }
+
+    @media(max-width:520px) {
+      .g4 {
+        grid-template-columns: 1fr
+      }
+
+      .f2 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .pst {
+      background-size: cover;
+      background-position: center;
+      display: grid;
+      padding: 0
+    }
+
+    .pst img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center
+    }
+
+    .poster-preview {
+      width: min(220px, 100%);
+      height: 300px;
+      margin: 10px 0 14px;
+      border: 1px solid var(--ln);
+      border-radius: 12px;
+      background: #080a12;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--mu);
+      font-size: 13px
+    }
+
+    .poster-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="lg" class="hide">
+    <div class="lgc">
+      <div class="lb">🎟</div>
+      <h1 class="an" id="lgT">Admin login</h1>
+      <p id="lgP">Cine World control panel</p>
+      <div class="f1"><label id="lul">Username</label><input id="lu" value="admin" autocomplete="username"></div>
+      <div class="f1"><label id="lpl">Password</label><input id="lp" type="password" autocomplete="current-password">
+      </div>
+      <div class="f1 hide" id="lcw"><label>Confirm password</label><input id="lc" type="password"
+          autocomplete="new-password"></div>
+      <div class="err" id="le"></div><button class="b p" style="width:100%" id="lb">Log in</button>
+    </div>
+  </div>
+
+  <div id="app" class="hide">
+    <aside id="sd">
+      <div class="brand an">
+        <div class="lb">🎟</div>Cine Admin
+      </div>
+      <div id="nav"></div>
+      <div class="sp"></div>
+      <a class="nv" href="index.html" target="_blank" style="text-decoration:none">↗ View website</a><button class="nv"
+        id="out">⎋ Log out</button>
+    </aside>
+    <main>
+      <div class="top"><button class="mb" id="mnu">☰</button>
+        <h2 class="an" id="ttl"></h2>
+        <div id="act" class="row"></div>
+      </div>
+      <div id="vw"></div>
+    </main>
+  </div>
+  <div id="md" class="hide"></div>
+  <div id="ts"></div>
+
+  <script>
+    (() => {
+      const $ = s => document.querySelector(s), esc = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+      const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
+
+      /* ---------- defaults (mirror the website) ---------- */
+      const DEF = {
+        movies: [
+          { t: "Varanasi", l: "Telugu", g: "Adventure · Mythology", r: 9.6, d: "3h 05m", c: "UA", poster: "", trailer: "" },
+          { t: "Tufan", l: "Kannada", g: "Gangster · Period", r: 8.8, d: "2h 30m", c: "A", poster: "", trailer: "" },
+          { t: "Ramayana", l: "Hindi", g: "Epic · Mythology", r: 7.2, d: "2h 55m", c: "UA", poster: "", trailer: "" },
+          { t: "Aakash", l: "Malayalam", g: "Drama · Sci-fi", r: 8.4, d: "2h 20m", c: "U", poster: "", trailer: "" },
+          { t: "Jumanji: The Next Level", l: "English", g: "Adventure · Comedy", r: 8.6, d: "2h 15m", c: "UA 13+", poster: "" }],
+        screens: ["IMAX 8K ATMOS", "DOLBY CINEMA", "MAXX · DOLBY 7.1", "4DX · MOTION", "CLASSIC 2D"],
+        classes: ["Classic", "Prime", "Balcony", "Royal Recliner"],
+        prices: [160, 240, 320, 550],
+        snacks: [{ e: "🍿", n: "Popcorn (L)", p: 220 }, { e: "🧀", n: "Nachos", p: 180 }, { e: "🥤", n: "Cola", p: 120 }, { e: "🎁", n: "Combo", p: 399 }],
+        times: [["10:15 AM", "2:00 PM", "6:15 PM", "10:00 PM"], ["11:00 AM", "2:45 PM", "6:30 PM", "9:45 PM"], ["10:45 AM", "3:15 PM", "7:30 PM"], ["12:00 PM", "4:00 PM", "8:00 PM"], ["9:00 AM", "12:30 PM", "4:30 PM", "8:45 PM"]]
+      };
+      const K = "cw_admin", KB = "cw_admin_bookings", KU = "cw_admin_users", KA = "cw_admin_auth";
+      let cfg = Object.assign(JSON.parse(JSON.stringify(DEF)), LS.get(K, {}));
+      const saveCfg = () => { const v = { movies: cfg.movies, prices: cfg.prices, snacks: cfg.snacks, times: cfg.times }; LS.set(K, v); if (MODE == "api") return api("/api/admin/config", { method: "PUT", body: JSON.stringify(v) }).then(r => { if (!r.ok) toast("Server rejected the change: " + (r.d.error || r.status)); return r }); return Promise.resolve({ ok: true }) };
+
+      /* ---------- sample data (clearly flagged) ---------- */
+      const NAMES = ["Aarav Reddy", "Sneha Iyer", "Rahul Verma", "Priya Nair", "Kiran Kumar", "Divya Menon", "Arjun Das", "Meera Pillai", "Vikram Rao", "Ananya Shah"];
+      function sampleBookings() { const out = [], R = (n) => Math.floor(Math.random() * n); for (let i = 0; i < 28; i++) { const m = R(5), n = 1 + R(4), row = "ABCDEFGHIJKL"[R(12)], c0 = 1 + R(10), seats = Array.from({ length: n }, (_, k) => row + (c0 + k)), cl = Math.min(3, Math.floor("ABCDEFGHIJKL".indexOf(row) / 3)), amt = seats.length * cfg.prices[cl] + (R(2) ? cfg.snacks[R(4)].p : 0), d = new Date(Date.now() - R(14) * 864e5); out.push({ id: "CW" + (100000 + R(899999)), movie: cfg.movies[m].t, screen: m, time: cfg.times[m][R(cfg.times[m].length)], seats, amount: amt, user: NAMES[R(NAMES.length)], status: R(9) ? "confirmed" : "cancelled", date: d.toISOString(), sample: true }) } return out.sort((a, b) => b.date.localeCompare(a.date)) }
+      function sampleUsers() { return NAMES.map((n, i) => ({ name: n, email: n.split(" ")[0].toLowerCase() + "@example.com", mobile: "9" + String(100000000 + i * 7391234).slice(0, 9), joined: new Date(Date.now() - i * 5 * 864e5).toISOString(), blocked: false, sample: true })) }
+
+      /* ---------- backend ---------- */
+      let MODE = "local", LIVE = { bookings: null, users: null };
+      const TK = "cw_admin_token";
+      async function api(path, opt = {}) { const t = localStorage.getItem(TK); try { const r = await fetch(path, Object.assign({}, opt, { headers: Object.assign({ "Content-Type": "application/json" }, t ? { Authorization: "Bearer " + t } : {}) })); let d = {}; try { d = await r.json() } catch (e) { } return { ok: r.ok, status: r.status, d } } catch (e) { return { ok: false, status: 0, d: {} } } }
+      const normB = b => ({ id: b.id || "—", movie: b.movie || "—", screen: Math.max(0, (parseInt(String(b.theatre || "").replace(/\D/g, ""), 10) || 1) - 1), time: b.time || "—", seats: b.seats || [], amount: +(b.amount || 0), user: b.user || "—", status: b.status || "confirmed", date: b.createdAt || new Date().toISOString() });
+      const normU = u => ({ id: u.id, name: u.name || "—", email: u.email || "—", mobile: u.mobile || "—", joined: u.createdAt, blocked: !!u.blocked, role: u.role, count: u.bookings });
+      async function detectMode() { const r = await api("/api/config"); MODE = r.ok && r.d && Array.isArray(r.d.movies) ? "api" : "local"; if (MODE == "api") cfg = Object.assign(cfg, { movies: r.d.movies, prices: r.d.prices, snacks: r.d.snacks, times: r.d.times }) }
+      async function loadLive() { if (MODE != "api") return; const [b, u] = await Promise.all([api("/api/admin/bookings"), api("/api/admin/users")]); LIVE.bookings = b.ok ? b.d.bookings.map(normB) : []; LIVE.users = u.ok ? u.d.users.map(normU) : [] }
+      let bookings, users;
+      function loadLocal() { if (MODE == "api") { bookings = LIVE.bookings || []; users = LIVE.users || []; return } bookings = LS.get(KB, null); if (!bookings) { bookings = sampleBookings(); LS.set(KB, bookings) } users = LS.get(KU, null); if (!users) { users = sampleUsers(); LS.set(KU, users) } }
+      const isSample = () => MODE != "api" && bookings.some(b => b.sample);
+      const saveB = () => { if (MODE != "api") LS.set(KB, bookings) }, saveU = () => { if (MODE != "api") LS.set(KU, users) };
+      const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+      const fd = d => { const x = new Date(d); return isNaN(x) ? "—" : x.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) };
+
+      /* ---------- ui helpers ---------- */
+      function toast(m) { const t = $("#ts"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200) }
+      function modal(html) { const m = $("#md"); m.innerHTML = '<div class="mdc">' + html + '</div>'; m.classList.remove("hide") }
+      function closeModal() { $("#md").classList.add("hide"); $("#md").innerHTML = "" }
+      $("#md").addEventListener("click", e => { if (e.target.id == "md" || e.target.closest("[data-close]")) closeModal() });
+      async function hash(t) { if (crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("") } let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return "h" + h }
+      function csv(rows, name) { const q = v => '"' + String(v).replace(/"/g, '""') + '"'; const s = rows.map(r => r.map(q).join(",")).join("\n"), a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/csv" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+
+      /* ---------- auth ---------- */
+      const AUTH = () => LS.get(KA, null);
+      function showLogin() {
+        $("#app").classList.add("hide"); $("#lg").classList.remove("hide"); $("#le").textContent = "";
+        if (MODE == "api") { $("#lgT").textContent = "Admin login"; $("#lgP").textContent = "Sign in with your admin account."; $("#lul").textContent = "Email or mobile number"; $("#lu").value = ""; $("#lu").autocomplete = "username"; $("#lcw").classList.add("hide"); $("#lb").textContent = "Log in"; return }
+        const first = !AUTH(); $("#lul").textContent = "Username"; if (!$("#lu").value) $("#lu").value = "admin"; $("#lgT").textContent = first ? "Create admin" : "Admin login"; $("#lgP").textContent = first ? "Offline mode — set a local admin password." : "Offline mode · local control panel"; $("#lcw").classList.toggle("hide", !first); $("#lb").textContent = first ? "Create & enter" : "Log in"
+      }
+      $("#lb").onclick = async () => {
+        const u = $("#lu").value.trim(), p = $("#lp").value, e = $("#le");
+        if (MODE == "api") {
+          if (!u || !p) return e.textContent = "Enter your email/mobile and password."; $("#lb").disabled = true;
+          const r = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ id: u, password: p }) });
+          if (!r.ok) { $("#lb").disabled = false; return e.textContent = (r.d.errors && r.d.errors.all) || r.d.error || "Could not reach the server." }
+          localStorage.setItem(TK, r.d.token); const m = await api("/api/admin/me"); $("#lb").disabled = false;
+          if (!m.ok) { localStorage.removeItem(TK); return e.textContent = m.status == 403 ? "This account does not have admin access." : (m.d.error || "Login failed.") }
+          $("#lp").value = ""; sessionStorage.setItem("cw_admin_ok", "1"); return enter()
+        }
+        const a = AUTH();
+        if (!a) { if (u.length < 3) return e.textContent = "Username must be 3+ characters."; if (p.length < 8 || !/[a-z]/i.test(p) || !/\d/.test(p)) return e.textContent = "Use 8+ characters with a letter and a number."; if (p !== $("#lc").value) return e.textContent = "Passwords don’t match."; LS.set(KA, { u, h: await hash(p) }); sessionStorage.setItem("cw_admin_ok", "1"); enter() }
+        else { if (u !== a.u || await hash(p) !== a.h) return e.textContent = "Wrong username or password."; sessionStorage.setItem("cw_admin_ok", "1"); enter() }
+      };
+      document.addEventListener("keydown", e => { if (e.key == "Enter" && !$("#lg").classList.contains("hide")) $("#lb").click() });
+      $("#out").onclick = () => { sessionStorage.removeItem("cw_admin_ok"); localStorage.removeItem(TK); showLogin() };
+
+      /* ---------- router ---------- */
+      const PAGES = [["dash", "📊", "Dashboard"], ["movies", "🎬", "Movies"], ["times", "🕒", "Showtimes"], ["price", "💰", "Pricing & Snacks"], ["book", "🎫", "Bookings"], ["users", "👥", "Users"], ["set", "⚙️", "Settings"]];
+      let cur = "dash";
+      function nav() { $("#nav").innerHTML = PAGES.map(p => `<button class="nv ${p[0] == cur ? "a" : ""}" data-p="${p[0]}">${p[1]} ${p[2]}</button>`).join("") }
+      $("#nav").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) { cur = b.dataset.p; $("#sd").classList.remove("open"); render() } });
+      $("#mnu").onclick = () => $("#sd").classList.toggle("open");
+      function render() { nav(); $("#act").innerHTML = ""; $("#ttl").textContent = PAGES.find(p => p[0] == cur)[2]; ({ dash: vDash, movies: vMovies, times: vTimes, price: vPrice, book: vBook, users: vUsers, set: vSet })[cur]() }
+      async function enter() { if (MODE == "api") { const c = await api("/api/config"); if (c.ok && Array.isArray(c.d.movies)) cfg = Object.assign(cfg, { movies: c.d.movies, prices: c.d.prices, snacks: c.d.snacks, times: c.d.times }) } $("#lg").classList.add("hide"); $("#app").classList.remove("hide"); await loadLive(); loadLocal(); render() }
+
+      const sampleNote = () => isSample() ? `<div class="note">📌 Showing <b>sample</b> bookings and users. This page isn’t connected to the Cine World server, so it is running in offline mode. Open it from your server (<code>/admin</code>) and log in with an admin account to manage real bookings and users.</div>` : "";
+
+      /* ---------- dashboard ---------- */
+      function vDash() {
+        const ok = bookings.filter(b => b.status != "cancelled"), rev = ok.reduce((s, b) => s + b.amount, 0), seats = ok.reduce((s, b) => s + b.seats.length, 0);
+        const byM = cfg.movies.map(m => ({ n: m.t, v: ok.filter(b => b.movie == m.t).reduce((s, b) => s + b.amount, 0) })), mx = Math.max(1, ...byM.map(x => x.v));
+        const byS = cfg.screens.map((s, i) => ({ n: "Screen " + (i + 1), v: ok.filter(b => b.screen == i).reduce((s2, b) => s2 + b.seats.length, 0) })), mx2 = Math.max(1, ...byS.map(x => x.v));
+        const last7 = Array.from({ length: 7 }, (_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5), k = d.toDateString(); return { n: d.toLocaleDateString("en-IN", { weekday: "short" }), v: ok.filter(b => new Date(b.date).toDateString() == k).reduce((s, b) => s + b.amount, 0) } }), mx3 = Math.max(1, ...last7.map(x => x.v));
+        $("#vw").innerHTML = sampleNote() + `<div class="grid g4">
+  <div class="card kpi"><small>Revenue</small><b>${inr(rev)}</b><i>${ok.length} confirmed bookings</i></div>
+  <div class="card kpi"><small>Tickets sold</small><b>${seats}</b><i>seats booked</i></div>
+  <div class="card kpi"><small>Now showing</small><b>${cfg.movies.length}</b><i>${cfg.screens.length} screens</i></div>
+  <div class="card kpi"><small>Users</small><b>${users.length}</b><i>${users.filter(u => u.blocked).length} blocked</i></div></div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h3>Revenue by movie</h3>${byM.map(x => `<div class="bar"><span>${esc(x.n)}</span><div><i style="width:${x.v / mx * 100}%"></i></div><em>${inr(x.v)}</em></div>`).join("")}</div>
+   <div class="card"><h3>Seats sold by screen</h3>${byS.map(x => `<div class="bar"><span>${x.n}</span><div><i style="width:${x.v / mx2 * 100}%"></i></div><em>${x.v}</em></div>`).join("")}</div></div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h3>Last 7 days</h3><svg viewBox="0 0 320 140" style="width:100%">${last7.map((x, i) => { const h = x.v / mx3 * 100; return `<rect x="${i * 44 + 10}" y="${110 - h}" width="28" height="${h}" rx="6" fill="#f7b731"/><text x="${i * 44 + 24}" y="128" fill="#8b93a7" font-size="10" text-anchor="middle">${x.n}</text>` }).join("")}</svg></div>
+   <div class="card"><h3>Recent bookings</h3><div class="tw"><table><tr><th>ID</th><th>Movie</th><th>Amount</th></tr>${bookings.slice(0, 6).map(b => `<tr><td>${esc(b.id)}</td><td>${esc(b.movie)}</td><td>${inr(b.amount)}</td></tr>`).join("")}</table></div></div></div>`
+      }
+
+      /* ---------- movies ---------- */
+      function vMovies() {
+        $("#vw").innerHTML = `<div class="note">Each movie is tied to one 3D hall screen. Upload a poster image here and it will sync to the booking website automatically.</div><div class="grid">${cfg.movies.map((m, i) => `<div class="card mv"><div class="pst">${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.t)} poster">` : esc(m.t)}</div><div style="flex:1;min-width:0"><b style="font-size:16px">${esc(m.t)}</b> <span class="tag in">${esc(m.c)}</span><div style="color:var(--mu);margin:4px 0">${esc(m.l)} · ${esc(m.g)} · ${esc(m.d)} · ★ ${m.r}</div><div style="color:var(--mu);font-size:12px">Screen ${i + 1} · ${esc(cfg.screens[i])} · ${m.trailer ? "Trailer ready" : "No trailer"}</div></div><button class="b s" data-e="${i}">Edit</button></div>`).join("")}</div>`;
+        $("#vw").onclick = e => { const b = e.target.closest("[data-e]"); if (b) editMovie(+b.dataset.e) }
+      }
+      function compressPoster(file) { return new Promise((resolve, reject) => { if (!file || !file.type.startsWith("image/")) return reject(new Error("Choose a JPG, PNG or WebP image.")); if (file.size > 15 * 1024 * 1024) return reject(new Error("Choose an image smaller than 15 MB.")); const reader = new FileReader(); reader.onerror = () => reject(new Error("Could not read that image.")); reader.onload = () => { const img = new Image(); img.onerror = () => reject(new Error("This image could not be opened.")); img.onload = () => { let w = img.naturalWidth, h = img.naturalHeight, scale = Math.min(1, 1800 / Math.max(w, h)); w = Math.round(w * scale); h = Math.round(h * scale); const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = w; c.height = h; x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h); let q = .86, data = c.toDataURL("image/jpeg", q); while (data.length > 950000 && q > .55) { q -= .06; data = c.toDataURL("image/jpeg", q) } while (data.length > 950000 && w > 700) { w = Math.round(w * .85); h = Math.round(h * .85); c.width = w; c.height = h; x.drawImage(img, 0, 0, w, h); data = c.toDataURL("image/jpeg", .68) } if (data.length > 1100000) return reject(new Error("Image is still too large after compression. Choose another image.")); resolve(data) }; img.src = reader.result }; reader.readAsDataURL(file) }) }
+      function editMovie(i) {
+        const m = cfg.movies[i]; let poster = m.poster || "";
+        modal(`<h3 class="an">Edit movie · Screen ${i + 1}</h3><div class="f1"><label>Title</label><input id="m_t" value="${esc(m.t)}"></div><div class="f2 f1"><div><label>Language</label><input id="m_l" value="${esc(m.l)}"></div><div><label>Genre</label><input id="m_g" value="${esc(m.g)}"></div></div><div class="f2 f1"><div><label>Rating (0–10)</label><input id="m_r" type="number" step=".1" min="0" max="10" value="${m.r}"></div><div><label>Duration</label><input id="m_d" value="${esc(m.d)}"></div></div><div class="f2 f1"><div><label>Certificate</label><input id="m_c" value="${esc(m.c)}"></div><div><label>Poster image</label><label class="b s" for="m_p_file" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-top:5px">⬆ Choose poster</label><input id="m_p_file" type="file" accept="image/jpeg,image/png,image/webp" style="display:none"><small style="display:block;color:var(--mu);margin-top:6px">JPG, PNG or WebP · auto-fitted and compressed</small></div></div><div class="poster-preview" id="m_preview_wrap">${poster ? `<img id="m_preview" src="${esc(poster)}" alt="Poster preview">` : `<div id="m_preview_empty">No poster selected</div>`}</div><div class="f1"><label>Trailer URL (YouTube) or uploaded video</label><input id="m_trailer" value="${esc(m.trailer || "")}" placeholder="https://youtu.be/... or upload an MP4 below"><label class="b s" for="m_trailer_file" style="display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-top:8px">⬆ Upload trailer video</label><input id="m_trailer_file" type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" style="display:none"><small style="display:block;color:var(--mu);margin-top:6px">MP4/WebM/OGG/MOV · max 150 MB · upload saves to the server Cinema folder</small><div id="m_trailer_status" style="color:var(--mu);font-size:12px;margin-top:5px">${m.trailer ? `Current trailer: ${esc(m.trailer)}` : "No trailer configured"}</div></div><div class="err" id="m_e"></div><div class="row" style="justify-content:flex-end"><button class="b" data-close>Cancel</button><button class="b p" id="m_s">Save</button></div>`);
+        $("#m_p_file").onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return; $("#m_e").textContent = "Optimising poster…"; try { poster = await compressPoster(f); $("#m_preview_wrap").innerHTML = `<img id="m_preview" src="${poster}" alt="Poster preview">`; $("#m_e").textContent = "Poster ready · will appear across the website after saving." } catch (err) { $("#m_e").textContent = err.message } e.target.value = "" };
+        $("#m_trailer_file").onchange = async e => {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          if (MODE !== "api") { $("#m_e").textContent = "Trailer upload needs the connected backend. Start the server and sign in to the admin panel."; e.target.value = ""; return; }
+          const token = localStorage.getItem(TK); if (!token) { $("#m_e").textContent = "Admin session expired. Sign in again."; return; }
+          const form = new FormData(); form.append("movieTitle", $("#m_t").value.trim()); form.append("trailer", f);
+          const status = $("#m_trailer_status"); status.textContent = "Uploading trailer…"; $("#m_e").textContent = "";
+          try { const response = await fetch("/api/admin/trailers", { method: "POST", headers: { Authorization: "Bearer " + token }, body: form }); const data = await response.json(); if (!response.ok) throw new Error(data.error || "Upload failed"); $("#m_trailer").value = data.url; status.textContent = "Uploaded successfully · save the movie to publish this trailer."; }
+          catch (err) { $("#m_e").textContent = err.message; status.textContent = "Trailer upload failed."; }
+          e.target.value = "";
+        };
+        $("#m_s").onclick = () => {
+          const t = $("#m_t").value.trim(), r = parseFloat($("#m_r").value); if (!t) return $("#m_e").textContent = "Title is required."; if (isNaN(r) || r < 0 || r > 10) return $("#m_e").textContent = "Rating must be between 0 and 10.";
+          Object.assign(cfg.movies[i], { t, l: $("#m_l").value.trim(), g: $("#m_g").value.trim(), r, d: $("#m_d").value.trim(), c: $("#m_c").value.trim(), poster, trailer: $("#m_trailer").value.trim() }); const save = $("#m_s"); save.disabled = true; save.textContent = "Saving…"; saveCfg().then(r => { save.disabled = false; save.textContent = "Save"; if (r.ok) { closeModal(); render(); toast("Movie saved · poster and trailer synced to website") } })
+        }
+      }
+
+      /* ---------- showtimes ---------- */
+      function vTimes() {
+        $("#vw").innerHTML = `<div class="grid">${cfg.movies.map((m, i) => `<div class="card"><h3>${esc(m.t)} <span style="color:var(--mu);font-weight:600">· Screen ${i + 1}</span></h3><div>${cfg.times[i].map((t, j) => `<span class="chip">${esc(t)}<button data-r="${i}.${j}" title="Remove">×</button></span>`).join("") || '<span style="color:var(--mu)">No showtimes</span>'}</div><div class="row" style="margin-top:8px"><input id="nt${i}" placeholder="e.g. 7:30 PM" style="max-width:170px"><button class="b s" data-a="${i}">+ Add</button></div></div>`).join("")}</div>`;
+        const toMin = t => { const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t); if (!m) return null; let h = +m[1] % 12; if (m[3].toUpperCase() == "PM") h += 12; return h * 60 + +m[2] };
+        $("#vw").onclick = e => {
+          const r = e.target.closest("[data-r]"), a = e.target.closest("[data-a]");
+          if (r) { const [i, j] = r.dataset.r.split(".").map(Number); cfg.times[i].splice(j, 1); saveCfg().then(r => { if (r.ok) { vTimes(); toast("Showtime removed") } }) }
+          if (a) { const i = +a.dataset.a, v = $("#nt" + i).value.trim().toUpperCase().replace(/\s+/, " "); if (toMin(v) === null) return toast("Use format like 7:30 PM"); if (cfg.times[i].includes(v)) return toast("Already added"); cfg.times[i].push(v); cfg.times[i].sort((x, y) => toMin(x) - toMin(y)); saveCfg().then(r => { if (r.ok) { vTimes(); toast("Showtime added") } }) }
+        }
+      }
+
+      /* ---------- pricing & snacks ---------- */
+      function vPrice() {
+        $("#vw").innerHTML = `<div class="card" style="margin-bottom:14px"><h3>Seat prices (₹)</h3><div class="grid g4">${cfg.classes.map((c, i) => `<div><label>${c}</label><input type="number" min="1" id="pr${i}" value="${cfg.prices[i]}"></div>`).join("")}</div><div class="row" style="margin-top:12px"><button class="b p" id="svp">Save prices</button></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Snacks menu</h3><button class="b s p" id="addsn">+ Add snack</button></div><div class="tw"><table><tr><th></th><th>Name</th><th>Price</th><th></th></tr>${cfg.snacks.map((s, i) => `<tr><td style="font-size:20px">${esc(s.e)}</td><td>${esc(s.n)}</td><td>${inr(s.p)}</td><td style="text-align:right"><button class="b s" data-e="${i}">Edit</button> <button class="b s d" data-d="${i}">Delete</button></td></tr>`).join("")}</table></div></div>`;
+        $("#svp").onclick = () => { const p = cfg.classes.map((_, i) => +$("#pr" + i).value); if (p.some(x => !(x > 0))) return toast("Enter valid prices"); cfg.prices = p; saveCfg().then(r => { if (r.ok) toast("Prices saved · live on the website") }) };
+        const sn = i => {
+          const s = i == null ? { e: "🍿", n: "", p: 100 } : cfg.snacks[i]; modal(`<h3 class="an">${i == null ? "Add" : "Edit"} snack</h3><div class="f2 f1"><div><label>Emoji</label><input id="s_e" value="${esc(s.e)}"></div><div><label>Price (₹)</label><input id="s_p" type="number" min="1" value="${s.p}"></div></div><div class="f1"><label>Name</label><input id="s_n" value="${esc(s.n)}"></div><div class="err" id="s_er"></div><div class="row" style="justify-content:flex-end"><button class="b" data-close>Cancel</button><button class="b p" id="s_s">Save</button></div>`);
+          $("#s_s").onclick = () => { const n = $("#s_n").value.trim(), p = +$("#s_p").value; if (!n) return $("#s_er").textContent = "Name is required."; if (!(p > 0)) return $("#s_er").textContent = "Enter a valid price."; const o = { e: $("#s_e").value.trim() || "🍿", n, p }; if (i == null) cfg.snacks.push(o); else cfg.snacks[i] = o; saveCfg().then(r => { if (r.ok) { closeModal(); vPrice(); toast("Snack saved") } }) }
+        };
+        $("#addsn").onclick = () => sn(null);
+        $("#vw").onclick = e => { const a = e.target.closest("[data-e]"), d = e.target.closest("[data-d]"); if (a) sn(+a.dataset.e); if (d) { if (cfg.snacks.length < 2) return toast("Keep at least one snack"); if (confirm("Delete this snack?")) { cfg.snacks.splice(+d.dataset.d, 1); saveCfg().then(r => { if (r.ok) { vPrice(); toast("Snack deleted") } }) } } }
+      }
+
+      /* ---------- bookings ---------- */
+      let BQ = { q: "", m: "", s: "" };
+      function vBook() {
+        $("#act").innerHTML = `<button class="b" id="bx">⬇ Export CSV</button>`;
+        $("#vw").innerHTML = sampleNote() + `<div class="row" style="margin-bottom:12px"><input id="bq" placeholder="Search ID, user, seat…" style="max-width:260px" value="${esc(BQ.q)}"><select id="bm" style="max-width:200px"><option value="">All movies</option>${cfg.movies.map(m => `<option ${BQ.m == m.t ? "selected" : ""}>${esc(m.t)}</option>`).join("")}</select><select id="bs" style="max-width:160px"><option value="">All status</option><option value="confirmed" ${BQ.s == "confirmed" ? "selected" : ""}>Confirmed</option><option value="cancelled" ${BQ.s == "cancelled" ? "selected" : ""}>Cancelled</option></select></div><div class="card"><div class="tw" id="bt"></div></div>`;
+        const rows = () => bookings.filter(b => (!BQ.m || b.movie == BQ.m) && (!BQ.s || b.status == BQ.s) && (!BQ.q || (b.id + b.user + b.seats.join(" ")).toLowerCase().includes(BQ.q.toLowerCase())));
+        const draw = () => { const r = rows(); $("#bt").innerHTML = `<table><tr><th>ID</th><th>User</th><th>Movie</th><th>Show</th><th>Seats</th><th>Amount</th><th>Status</th><th></th></tr>${r.map(b => `<tr><td>${esc(b.id)}</td><td>${esc(b.user)}<div style="color:var(--mu);font-size:11px">${fd(b.date)}</div></td><td>${esc(b.movie)}</td><td>${esc(b.time)}</td><td>${esc(b.seats.join(", "))}</td><td>${inr(b.amount)}</td><td><span class="tag ${b.status == "cancelled" ? "bad" : "ok"}">${esc(b.status)}</span></td><td style="text-align:right;white-space:nowrap"><button class="b s" data-t="${esc(b.id)}">${b.status == "cancelled" ? "Restore" : "Cancel"}</button> <button class="b s d" data-x="${esc(b.id)}">✕</button></td></tr>`).join("") || '<tr><td colspan="8" style="color:var(--mu);padding:20px">No bookings match.</td></tr>'}</table>` };
+        draw();
+        $("#bq").oninput = e => { BQ.q = e.target.value; draw() }; $("#bm").onchange = e => { BQ.m = e.target.value; draw() }; $("#bs").onchange = e => { BQ.s = e.target.value; draw() };
+        $("#bx").onclick = () => csv([["ID", "User", "Movie", "Show", "Seats", "Amount", "Status", "Date"], ...rows().map(b => [b.id, b.user, b.movie, b.time, b.seats.join(" "), b.amount, b.status, fd(b.date)])], "bookings.csv");
+        $("#vw").onclick = async e => {
+          const t = e.target.closest("[data-t]"), x = e.target.closest("[data-x]");
+          if (t) {
+            const b = bookings.find(q => q.id == t.dataset.t), ns = b.status == "cancelled" ? "confirmed" : "cancelled";
+            if (MODE == "api") { const r = await api("/api/admin/bookings/" + encodeURIComponent(b.id), { method: "PATCH", body: JSON.stringify({ status: ns }) }); if (!r.ok) return toast(r.d.error || "Could not update booking") }
+            b.status = ns; saveB(); draw(); toast(ns == "cancelled" ? "Booking cancelled · seats freed" : "Booking restored")
+          }
+          if (x && confirm("Delete this booking record? Its seats will be freed.")) {
+            if (MODE == "api") { const r = await api("/api/admin/bookings/" + encodeURIComponent(x.dataset.x), { method: "DELETE" }); if (!r.ok) return toast(r.d.error || "Could not delete booking") }
+            bookings = bookings.filter(q => q.id != x.dataset.x); saveB(); draw(); toast("Booking deleted")
+          }
+        }
+      }
+
+      /* ---------- users ---------- */
+      function vUsers() {
+        $("#act").innerHTML = `<button class="b" id="ux">⬇ Export CSV</button>`;
+        $("#vw").innerHTML = sampleNote() + `<div class="row" style="margin-bottom:12px"><input id="uq" placeholder="Search name, email, mobile…" style="max-width:300px"></div><div class="card"><div class="tw" id="ut"></div></div>`;
+        let q = ""; const rows = () => users.filter(u => !q || (u.name + u.email + u.mobile).toLowerCase().includes(q.toLowerCase()));
+        const draw = () => { $("#ut").innerHTML = `<table><tr><th>Name</th><th>Email</th><th>Mobile</th><th>Joined</th><th>Bookings</th><th>Status</th><th></th></tr>${rows().map(u => `<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>+91 ${esc(u.mobile)}</td><td>${fd(u.joined)}</td><td>${u.count != null ? u.count : bookings.filter(b => b.user == u.name).length}</td><td><span class="tag ${u.blocked ? "bad" : "ok"}">${u.blocked ? "blocked" : "active"}</span></td><td style="text-align:right">${u.role == "admin" ? '<span class="tag in">admin</span>' : `<button class="b s ${u.blocked ? "" : "d"}" data-b="${esc(u.email)}">${u.blocked ? "Unblock" : "Block"}</button>`}</td></tr>`).join("")}</table>` };
+        draw(); $("#uq").oninput = e => { q = e.target.value; draw() };
+        $("#ux").onclick = () => csv([["Name", "Email", "Mobile", "Joined", "Status"], ...rows().map(u => [u.name, u.email, u.mobile, fd(u.joined), u.blocked ? "blocked" : "active"])], "users.csv");
+        $("#vw").onclick = async e => {
+          const b = e.target.closest("[data-b]"); if (b) {
+            const u = users.find(z => z.email == b.dataset.b), nb = !u.blocked;
+            if (MODE == "api") { const r = await api("/api/admin/users/" + u.id, { method: "PATCH", body: JSON.stringify({ blocked: nb }) }); if (!r.ok) return toast(r.d.error || "Could not update user") }
+            u.blocked = nb; saveU(); draw(); toast(nb ? "User blocked" : "User unblocked")
+          }
+        }
+      }
+
+      /* ---------- settings ---------- */
+      function vSet() {
+        $("#vw").innerHTML = `<div class="grid g2">${MODE == "api" ? `<div class="card"><h3>Admin account</h3><p style="color:var(--mu);line-height:1.6">You are signed in with a server account. Your password is the same one you use on the website. Admin access is granted by adding your email to <code>ADMIN_EMAILS</code> in the server’s <code>.env</code> file.</p></div>` : `<div class="card"><h3>Change admin password</h3><div class="f1"><label>Current password</label><input id="cp0" type="password"></div><div class="f1"><label>New password</label><input id="cp1" type="password"></div><div class="f1"><label>Confirm new password</label><input id="cp2" type="password"></div><div class="err" id="cpe"></div><button class="b p" id="cps">Update password</button></div>`}
+ <div class="card"><h3>Backup & reset</h3><p style="color:var(--mu);margin-bottom:12px">Export or import movies, showtimes, prices and snacks as a JSON file.</p><div class="row"><button class="b" id="ex">⬇ Export config</button><label class="b" style="margin:0;cursor:pointer;color:var(--tx);font-size:14px">⬆ Import config<input type="file" id="im" accept=".json" class="hide"></label></div><hr style="border:0;border-top:1px solid var(--ln);margin:16px 0"><div class="row"><button class="b d" id="rs">Reset site settings to defaults</button>${MODE == "api" ? "" : `<button class="b d" id="rb">Reset sample bookings & users</button>`}</div></div></div>
+ <div class="card" style="margin-top:14px"><h3>How this connects to the website</h3><p style="color:var(--mu);line-height:1.6">${MODE == "api" ? "Connected to the Cine World server. Movies, showtimes, prices and snacks are saved in MongoDB, shown on the website for everyone and used to calculate every booking total on the server. Cancelling a booking frees its seats." : "Offline mode: changes are saved in this browser only and applied to <b>index.html</b> when both pages are opened from the same address. Open this page from your server at <code>/admin</code> for real, multi-device control."}</p></div>`;
+        if ($("#cps")) $("#cps").onclick = async () => { const a = AUTH(), e = $("#cpe"), n = $("#cp1").value; if (await hash($("#cp0").value) !== a.h) return e.textContent = "Current password is wrong."; if (n.length < 8 || !/[a-z]/i.test(n) || !/\d/.test(n)) return e.textContent = "Use 8+ characters with a letter and a number."; if (n !== $("#cp2").value) return e.textContent = "Passwords don’t match."; LS.set(KA, { u: a.u, h: await hash(n) }); e.textContent = "";["cp0", "cp1", "cp2"].forEach(i => $("#" + i).value = ""); toast("Password updated") };
+        $("#ex").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ movies: cfg.movies, prices: cfg.prices, snacks: cfg.snacks, times: cfg.times }, null, 2)], { type: "application/json" })); a.download = "cineworld-config.json"; a.click() };
+        $("#im").onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const o = JSON.parse(r.result); if (!Array.isArray(o.movies) || o.movies.length != 5 || !Array.isArray(o.prices) || o.prices.length != 4) throw 0; cfg = Object.assign(cfg, { movies: o.movies, prices: o.prices, snacks: o.snacks || cfg.snacks, times: o.times || cfg.times }); saveCfg().then(r => { if (r.ok) toast("Config imported") }) } catch (x) { toast("Invalid config file") } }; r.readAsText(f) };
+        $("#rs").onclick = () => { if (confirm("Reset movies, showtimes, prices and snacks to the original website values?")) { cfg = Object.assign(cfg, JSON.parse(JSON.stringify(DEF))); saveCfg().then(r => { if (r.ok) toast("Reset to defaults") }) } };
+        if ($("#rb")) $("#rb").onclick = () => { if (confirm("Replace bookings and users with fresh sample data?")) { LIVE = { bookings: null, users: null }; bookings = sampleBookings(); users = sampleUsers(); LS.set(KB, bookings); LS.set(KU, users); toast("Sample data regenerated") } }
+      }
+
+      /* ---------- start ---------- */
+      (async () => {
+        await detectMode();
+        if (MODE == "api") { if (localStorage.getItem(TK)) { const m = await api("/api/admin/me"); if (m.ok) { enter(); return } localStorage.removeItem(TK) } showLogin() }
+        else if (sessionStorage.getItem("cw_admin_ok") && AUTH()) enter(); else showLogin()
+      })();
+    })();
+  </script>
+</body>
+
+</html>
