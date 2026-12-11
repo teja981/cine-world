@@ -4783,7 +4783,7 @@
                 await api(`/api/shows/${encodeURIComponent(showKeyNow())}/hold`, { method: "POST", body: JSON.stringify({ seats: [] }) });
                 const b = await api(`/api/shows/${encodeURIComponent(showKeyNow())}/booked`); window.CW_BOOKED = new Set(b.ok ? b.data.seats : []);
                 if (S.v === "seats") seatsView();
-                else { alert("Your 1-minute seat reservation has expired. Please select your seats again."); go("seats", { seats: [], sn: {} }); }
+                else if (document.getElementById("hl")) { var d = document.createElement("div"); d.textContent = "Seat hold expired. Select your seats again after the show."; d.style.cssText = "position:fixed;left:50%;top:16px;transform:translateX(-50%);background:rgba(20,20,20,.92);color:#f4c56a;padding:10px 18px;border-radius:999px;font:600 13px sans-serif;z-index:99999;pointer-events:none"; document.body.appendChild(d); setTimeout(function () { d.remove() }, 5000); } else { alert("Your 1-minute seat reservation has expired. Please select your seats again."); go("seats", { seats: [], sn: {} }); }
             }
         }, 1000); }
         function syncSeatHold() {
