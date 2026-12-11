@@ -1426,6 +1426,7 @@ admin.put("/config", async (req, res) => {
 app.use("/api/admin", admin);
 
 /* ---------- Static Files ---------- */
+app.use("/CinemaMobile", express.static(path.join(__dirname, "CinemaMobile"), { maxAge: "7d" }));
 
 app.use(
   "/Cinema",

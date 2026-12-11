@@ -6564,6 +6564,28 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
     if (lite) document.documentElement.classList.add("cw-lite");
 })();
 </script>
+<script id="cw-phone-js">
+(function () {
+    window.CW_PHONE = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 700;
+    var orig = window.CW_ABS || function (u) { return u };
+    window.CW_ABS = function (u) {
+        u = u || "";
+        if (window.CW_PHONE) u = u.replace(/^\/Cinema\/(?:mobile\/)?/i, "/CinemaMobile/");
+        if (window.CW_BASE && /^\/CinemaMobile\//i.test(u)) return window.CW_BASE + u;
+        return orig(u);
+    };
+    document.addEventListener("error", function (e) {
+        var v = e.target;
+        if (!v || v.tagName !== "VIDEO") return;
+        var u = v.currentSrc || v.src || "";
+        if (/\/CinemaMobile\//i.test(u)) {
+            v.src = u.replace("/CinemaMobile/", "/Cinema/");
+            v.load();
+            if (v.play) v.play().catch(function () { });
+        }
+    }, true);
+})();
+</script>
 </body>
 
 </html>
