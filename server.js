@@ -839,7 +839,7 @@ app.post("/api/shows/:key/hold", auth, async (req, res) => {
     const expiresAt =
       preservedExpiry && preservedExpiry > now
         ? preservedExpiry
-        : new Date(Date.now() + 10 * 60 * 1000);
+        : new Date(Date.now() + 1 * 60 * 1000);
 
     try {
       await SeatLock.insertMany(
@@ -878,7 +878,7 @@ app.post("/api/shows/:key/hold", auth, async (req, res) => {
     res.json({
       held: seats,
       expiresAt: expiresAt.toISOString(),
-      durationSeconds: 600,
+      durationSeconds: 60,
     });
   } catch (e) {
     console.error(e);
@@ -1020,7 +1020,7 @@ app.post("/api/bookings", auth, async (req, res) => {
       });
 
       return res.status(409).json({
-        error: "Your 10-minute seat hold has expired. Please select your seats again.",
+        error: "Your 1-minute seat hold has expired. Please select your seats again.",
       });
     }
 
