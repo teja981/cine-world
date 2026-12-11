@@ -6625,30 +6625,7 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
     }, true);
 })();
 </script>
-<script id="cw-debug-js">
-(function () {
-    var box = document.createElement("div");
-    box.style.cssText = "position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(0,0,0,.85);color:#9f9;font:11px monospace;padding:6px;z-index:999999;pointer-events:none;white-space:pre-wrap";
-    document.body.appendChild(box);
-    function log(m) {
-        var v = window.CW_SCREEN_VIDEO;
-        box.textContent = (new Date().toLocaleTimeString() + " " + m + (v ? " t=" + v.currentTime.toFixed(1) + " rs=" + v.readyState : "") + "\n" + box.textContent).slice(0, 3000);
-    }
-    var cur = null;
-    setInterval(function () {
-        var v = window.CW_SCREEN_VIDEO;
-        if (v && v !== cur) {
-            cur = v; log("video found " + (v.currentSrc || v.src).slice(0, 45));
-            ["play", "pause", "waiting", "stalled", "error", "emptied", "abort", "ended", "loadstart", "seeking"].forEach(function (e) {
-                v.addEventListener(e, function () { log(e + (v.error ? " ERR " + v.error.code + " " + v.error.message : "")) });
-            });
-        }
-    }, 300);
-    window.addEventListener("error", function (e) { log("JS ERR " + e.message) });
-    window.addEventListener("unhandledrejection", function (e) { log("REJECT " + (e.reason && e.reason.message || e.reason)) });
-    document.addEventListener("visibilitychange", function () { log("visibility " + document.visibilityState) });
-})();
-</script>
+
 </body>
 
 </html>
