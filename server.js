@@ -6,6 +6,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const cors = require("cors");
+const compression = require("compression");
 const rateLimit = require("express-rate-limit");
 const fs = require("fs");
 const multer = require("multer");
@@ -392,6 +393,7 @@ const adminBookingOf = (b) => ({
 
 const app = express();
 
+app.use(compression());
 app.use(cors());
 
 app.use(express.json({

@@ -4882,8 +4882,8 @@
         function loadT(cb) { if (window.THREE) return cb(); if (TH3) return TH3.push(cb); TH3 = [cb]; const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; s.onload = () => { TH3.forEach(f => f()); TH3 = 0 }; document.head.appendChild(s) }
         function hall3() {
             window.H3 = null; loadT(() => {
-                const cv = $("#h3"); if (!cv) return; const T = THREE, Q = TM[(S.m + 5) % 6], WC = Q.w, DC = Q.d, RC = Q.r, A = Q.a, B = Q.b, SC = Q.s, t = [...ST[S.m]]; t[0] = -8; t[3] = 2.6; t[4] = "dome"; const ZC = t[0]; const flat = false, PA = cv.parentNode, rd = new T.WebGLRenderer({ canvas: cv, antialias: true }), sc = new T.Scene(), cm = new T.PerspectiveCamera(68, 1, .1, 120), rc = new T.Raycaster(), mt = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o || {})), bx = (w, h, d, c, x, y, z, o) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mt(c, o)); m.position.set(x, y, z); sc.add(m); return m };
-                rd.setPixelRatio(Math.min(devicePixelRatio, 2)); sc.background = new T.Color(DC); sc.fog = new T.Fog(DC, 40, 95);
+                const cv = $("#h3"); if (!cv) return; const T = THREE, Q = TM[(S.m + 5) % 6], WC = Q.w, DC = Q.d, RC = Q.r, A = Q.a, B = Q.b, SC = Q.s, t = [...ST[S.m]]; t[0] = -8; t[3] = 2.6; t[4] = "dome"; const ZC = t[0]; const flat = false, PA = cv.parentNode, rd = new T.WebGLRenderer({ canvas: cv, antialias: !window.CW_LITE }), sc = new T.Scene(), cm = new T.PerspectiveCamera(68, 1, .1, 120), rc = new T.Raycaster(), mt = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .85 }, o || {})), bx = (w, h, d, c, x, y, z, o) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mt(c, o)); m.position.set(x, y, z); sc.add(m); return m };
+                rd.setPixelRatio(Math.min(devicePixelRatio, window.CW_LITE ? 1 : 1.5)); sc.background = new T.Color(DC); sc.fog = new T.Fog(DC, 40, 95);
                 const hm = new T.HemisphereLight(Q.h, RC, 1), sp = new T.PointLight(Q.p, 1.1, 80); sp.position.set(0, 9, 8); sc.add(hm, sp);
                 const GD = 0xffc04a, RD = 20, HZ = 11, WH = flat ? 14 : 7, DH = 11, gold = mt(GD, { emissive: 0xffa820 }), roof = new T.Group(); sc.add(roof);
                 const add = (g, m, x, y, z, p) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); (p || sc).add(q); return q };
@@ -6527,6 +6527,20 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
         if (!v.paused && v.currentTime < 1) lightsOff();
     }
     setInterval(function () { var v = window.CW_SCREEN_VIDEO; if (v) attach(v) }, 400);
+})();
+</script>
+<style id="cw-lite-css">
+.cw-lite *, .cw-lite *::before, .cw-lite *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important }
+.cw-lite .po { -webkit-box-reflect: none !important }
+.cw-lite .cast-card::before { display: none !important }
+.cw-lite .cc-face::after { animation: none !important }
+.cw-lite .cc-light { display: none !important }
+</style>
+<script id="cw-lite-js">
+(function () {
+    var lite = matchMedia("(max-width: 900px)").matches || matchMedia("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+    window.CW_LITE = lite;
+    if (lite) document.documentElement.classList.add("cw-lite");
 })();
 </script>
 </body>
