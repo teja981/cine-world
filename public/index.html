@@ -6509,45 +6509,84 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
 </style>
 <script id="cw-show-fix-js">
 (function () {
-    var GAP = 4000;
+    var GAP = window.CW_GAP || 4000, BLOBS = {}, origPlay = HTMLMediaElement.prototype.play;
     function hall() { return document.getElementById("hl") }
     function lightsOff() { var h = hall(); if (h) h.classList.add("dim") }
     function lightsOn() { var h = hall(); if (h) h.classList.remove("dim") }
-    function label(t) { var b = document.querySelector(".screen-controls [data-a=screenplay]"); if (b) b.textContent = t }
-    function resume(v) {
-        if (v.__cwRec) return; v.__cwRec = 1;
-        var t = v.__cwLast || 0;
-        function onMeta() {
-            v.removeEventListener("loadedmetadata", onMeta);
-            try { v.currentTime = t } catch (e) { }
-            v.play().catch(function () { });
-            setTimeout(function () { v.__cwRec = 0 }, 2000);
-        }
-        v.addEventListener("loadedmetadata", onMeta);
-        v.load();
+    function setText(t) {
+        var b = document.querySelector(".screen-controls [data-a=screenplay]"); if (b) b.textContent = t;
+        var p = document.getElementById("screenVideoPrompt"); if (p) p.textContent = t;
+    }
+    function download(url, onProgress) {
+        return new Promise(function (resolve, reject) {
+            var chunks = [], loaded = 0, total = 0, tries = 0, type = "video/mp4";
+            function attempt() {
+                var opt = loaded ? { headers: { Range: "bytes=" + loaded + "-" }, cache: "no-store" } : {};
+                fetch(url, opt).then(function (r) {
+                    if (r.status !== 200 && r.status !== 206) { var e = new Error("HTTP " + r.status); e.fatal = r.status >= 400 && r.status < 500; throw e }
+                    if (r.status === 200 && loaded) { chunks = []; loaded = 0 }
+                    var ct = r.headers.get("Content-Type"); if (ct) type = ct;
+                    var cl = +r.headers.get("Content-Length") || 0;
+                    if (!total && cl && r.status === 200) total = cl;
+                    var reader = r.body.getReader();
+                    function pump() {
+                        return reader.read().then(function (x) {
+                            if (x.done) {
+                                if (total && loaded < total) throw new Error("short body");
+                                return resolve(new Blob(chunks, { type: type }));
+                            }
+                            chunks.push(x.value); loaded += x.value.length;
+                            onProgress(total ? loaded / total : 0);
+                            return pump();
+                        });
+                    }
+                    return pump();
+                }).catch(function (e) {
+                    if (e.fatal || ++tries > 6) return reject(e);
+                    setTimeout(attempt, 500 * tries);
+                });
+            }
+            attempt();
+        });
+    }
+    function fetchBlobUrl(url, onProgress) {
+        if (BLOBS[url]) return Promise.resolve(BLOBS[url]);
+        return download(url, onProgress).catch(function (e) {
+            if (/\/CinemaMobile\//i.test(url)) return download(url.replace("/CinemaMobile/", "/Cinema/"), onProgress);
+            throw e;
+        }).then(function (blob) { return (BLOBS[url] = URL.createObjectURL(blob)) });
     }
     function attach(v) {
-        if (v.__cwShow) return; v.__cwShow = 1; v.loop = false; v.preload = window.CW_LITE ? "metadata" : "auto"; v.__cwTick = Date.now();
-        v.addEventListener("timeupdate", function () {
-            v.__cwTick = Date.now();
-            if (!v.seeking && v.currentTime > 0) v.__cwLast = v.currentTime;
-        });
-        v.addEventListener("play", function () { if (v.currentTime < 1) lightsOff(); label("\u2161 Pause trailer") });
+        if (v.__cwShow) return; v.__cwShow = 1; v.loop = false; v.__cwQ = [];
+        v.addEventListener("timeupdate", function () { if (!v.seeking && v.currentTime > 0) v.__cwLast = v.currentTime });
+        v.addEventListener("play", function () { if (v.currentTime < 1) lightsOff(); setText("\u2161 Pause trailer") });
         v.addEventListener("ended", function () {
-            if (v.duration && v.currentTime < v.duration - 2) { resume(v); return }
-            lightsOn(); label("\u25B6 Play trailer"); clearTimeout(v.__cwT);
+            if (v.duration && v.currentTime < v.duration - 2) { var t = v.__cwLast || 0; v.load(); v.addEventListener("loadedmetadata", function f() { v.removeEventListener("loadedmetadata", f); try { v.currentTime = t } catch (e) { } origPlay.call(v).catch(function () { }) }); return }
+            lightsOn(); setText("\u25B6 Play trailer"); clearTimeout(v.__cwT);
             v.__cwT = setTimeout(function () {
                 if (window.CW_SCREEN_VIDEO !== v || !hall()) return;
-                v.__cwLast = 0; v.currentTime = 0; v.play().catch(function () { });
+                v.__cwLast = 0; v.currentTime = 0; origPlay.call(v).catch(function () { });
             }, GAP);
         });
-        var dog = setInterval(function () {
-            if (!v.isConnected) { clearInterval(dog); return }
-            if (!v.paused && !v.ended && v.readyState < 3 && Date.now() - v.__cwTick > 8000) resume(v);
-        }, 2000);
-        if (!v.paused && v.currentTime < 1) lightsOff();
+        var url = v.getAttribute("src") || v.src || "";
+        if (!url || /^blob:/i.test(url)) { v.__cwReady = true; return }
+        v.__cwReady = false;
+        v.play = function () {
+            if (v.__cwReady) return origPlay.call(v);
+            return new Promise(function (res, rej) { v.__cwQ.push({ res: res, rej: rej }) });
+        };
+        v.pause(); v.removeAttribute("src"); v.load();
+        setText("Loading trailer 0%");
+        function finish(src) {
+            v.src = src; v.load(); v.__cwReady = true; delete v.play;
+            setText("\u25B6 Play trailer");
+            var q = v.__cwQ; v.__cwQ = [];
+            q.forEach(function (x) { origPlay.call(v).then(x.res, x.rej) });
+        }
+        fetchBlobUrl(url, function (p) { if (!v.__cwReady) setText("Loading trailer " + Math.round(p * 100) + "%") })
+            .then(finish, function () { finish(url) });
     }
-    setInterval(function () { var v = window.CW_SCREEN_VIDEO; if (v) attach(v) }, 400);
+    setInterval(function () { var v = window.CW_SCREEN_VIDEO; if (v) attach(v) }, 300);
 })();
 </script>
 <style id="cw-lite-css">
