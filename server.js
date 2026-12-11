@@ -1434,7 +1434,7 @@ app.use(
     {
       fallthrough: false,
       acceptRanges: true,
-      maxAge: "1h",
+      maxAge: "7d",
     }
   )
 );

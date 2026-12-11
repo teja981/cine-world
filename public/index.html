@@ -4949,7 +4949,7 @@
                     screenVideo = document.createElement("video");
                     // Load the MP4 from the Express /Cinema static route.
                     if (window.CW_BASE) screenVideo.crossOrigin = "anonymous"; screenVideo.src = window.CW_ABS((window.CW_PICKED && window.CW_PICKED[S.m]) || M[S.m].trailer || window.CW_VIDEOS[S.m]);
-                    screenVideo.preload = "auto";
+                    screenVideo.preload = window.CW_LITE ? "metadata" : "auto";
                     screenVideo.playsInline = true;
                     screenVideo.muted = true; // muted autoplay is allowed by most browsers; sound can be enabled by the user.
                     screenVideo.defaultMuted = true;
@@ -6527,7 +6527,7 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
         v.load();
     }
     function attach(v) {
-        if (v.__cwShow) return; v.__cwShow = 1; v.loop = false; v.preload = "auto"; v.__cwTick = Date.now();
+        if (v.__cwShow) return; v.__cwShow = 1; v.loop = false; v.preload = window.CW_LITE ? "metadata" : "auto"; v.__cwTick = Date.now();
         v.addEventListener("timeupdate", function () {
             v.__cwTick = Date.now();
             if (!v.seeking && v.currentTime > 0) v.__cwLast = v.currentTime;
