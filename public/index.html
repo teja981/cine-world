@@ -6609,7 +6609,7 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
     var orig = window.CW_ABS || function (u) { return u };
     window.CW_ABS = function (u) {
         u = u || "";
-        if (window.CW_PHONE) u = u.replace(/^\/Cinema\/(?:mobile\/)?/i, "/CinemaMobile/"); else u = u.replace(/^\/Cinema\/(varanasi-screen1\.mp4)/i, "/CinemaHD/$1");
+        if (window.CW_PHONE) u = u.replace(/^\/Cinema\/(?:mobile\/)?/i, "/CinemaMobile/"); else u = u.replace(/^\/Cinema\/(varanasi-screen1\.mp4)/i, "/CinemaHD/$1"); else u = u.replace(/^\/Cinema\/(varanasi-screen1\.mp4)/i, "/CinemaHD/$1");
         if (window.CW_BASE && /^\/Cinema(?:Mobile|HD)\//i.test(u)) return window.CW_BASE + u;
         return orig(u);
     };
