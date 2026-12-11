@@ -4771,7 +4771,7 @@
         const showKeyNow = () => S.sh ? M[S.m].t + S.sh.t + S.sh.j + "|" + S.date : "";
         function paintHoldTimer() {
             const el = $("#cwHoldTimer"); if (!el) return;
-            if (!seatHoldExpiry) { el.textContent = S.seats.length ? "Securing your selected seats…" : "Select seats to start your 10:00 reservation"; el.style.color = "#c8c8c8"; return; }
+            if (!seatHoldExpiry) { el.textContent = S.seats.length ? "Securing your selected seats…" : "Select seats to start your 1:00 reservation"; el.style.color = "#c8c8c8"; return; }
             const left = Math.max(0, Math.ceil((seatHoldExpiry - Date.now()) / 1000));
             el.textContent = left ? `SEATS RESERVED · ${String(Math.floor(left / 60)).padStart(2,"0")}:${String(left % 60).padStart(2,"0")} remaining` : "TIME EXPIRED · Select your seats again";
             el.style.color = left <= 60 ? "#ff7777" : "#f4c56a";
@@ -4783,7 +4783,7 @@
                 await api(`/api/shows/${encodeURIComponent(showKeyNow())}/hold`, { method: "POST", body: JSON.stringify({ seats: [] }) });
                 const b = await api(`/api/shows/${encodeURIComponent(showKeyNow())}/booked`); window.CW_BOOKED = new Set(b.ok ? b.data.seats : []);
                 if (S.v === "seats") seatsView();
-                else { alert("Your 10-minute seat reservation has expired. Please select your seats again."); go("seats", { seats: [], sn: {} }); }
+                else { alert("Your 1-minute seat reservation has expired. Please select your seats again."); go("seats", { seats: [], sn: {} }); }
             }
         }, 1000); }
         function syncSeatHold() {
@@ -4869,7 +4869,7 @@
             $("#app").innerHTML = `<div class="sx" style="--ts:${q.s};--tw:${q.w};--td:${q.d};--tc:${dk ? "#2a1a08" : "#fff"}"><div class="sh"><button class="ib" data-a="back" aria-label="Go back">←</button><div><h2 class="an">${m.t}</h2><small>${TH[S.sh.t]} · ${BRAND[S.sh.t].top} · ${BRAND[S.sh.t].audio} · Today · ${TIS[S.m][S.sh.j]} · ${m.l} · ${SEAT_STYLE[S.m].label}</small></div></div>
 <div class="sv"><div class="hw"><div class="hall" id="hl"><div class="hall-brand"><b>SCREEN ${S.m + 1} · ${BRAND[S.sh.t].top}</b><span>${TH[S.sh.t]}<br>${BRAND[S.sh.t].audio}</span></div><div class="screen-controls"><button data-a="screenplay">▶ Play trailer</button><button data-a="screenmute">🔊 Enable sound</button></div><button class="screen-video-prompt" data-a="screenplay" id="screenVideoPrompt">▶ Play trailer</button><div class="screen-video-error" id="screenVideoError" hidden>Video could not be loaded. Extract the ZIP and keep the MP4 beside the HTML file.</div><div class="cam">${["Overview", "From stage", "Balcony", "Bird’s eye", "▶ Tour", "👁 My seat"].map((x, i) => `<button class="${i ? "" : "a"}" data-a="cam" data-i="${i}">${x}</button>`).join("")}</div><canvas id="h3"></canvas><div class="door" id="dr"><i></i><i></i><b>SCREEN ${S.m + 1}<br><small>ENTER</small></b></div><div class="hn">Swipe up / scroll to fly through the hall · drag sideways to orbit · tap seats</div><div class="fp"><i></i></div><div class="hl"><button data-a="lt">House lights</button> ${S.m == 4 ? '<button id="cw3d">🕶 3D glasses</button> ' : ""}<button id="cwFull">⛶ Full theatre</button></div></div></div><aside class="sd">
 <div class="cls">${CL.map((c, i) => `<div class="cl" style="border-color:var(--ln)"><b>${c[0]}<span>₹${c[1]}</span></b><small>${c[2]}</small></div>`).join("")}</div>
-<div class="qp"><div class="qty"><button data-a="qm">−</button><span>${S.q}</span><button data-a="qp">+</button></div><button class="b" style="background:#fff;color:#000;flex:1" data-a="best">✦ Best ${S.q} seats</button></div><div id="cwHoldTimer" style="margin:12px 0;padding:10px 12px;border:1px solid rgba(244,197,106,.35);border-radius:10px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.06em">Select seats to start your 10:00 reservation</div>
+<div class="qp"><div class="qty"><button data-a="qm">−</button><span>${S.q}</span><button data-a="qp">+</button></div><button class="b" style="background:#fff;color:#000;flex:1" data-a="best">✦ Best ${S.q} seats</button></div><div id="cwHoldTimer" style="margin:12px 0;padding:10px 12px;border:1px solid rgba(244,197,106,.35);border-radius:10px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.06em">Select seats to start your 1:00 reservation</div>
 <div class="ft"><div>${S.seats.length} tickets<b>₹${seatTot()}</b></div><button class="b p" data-a="sn" ${S.seats.length && window.CW_HOLD_READY ? "" : "disabled"}>Continue · Add snacks</button></div></aside></div></div>`; modelSD(key, fill); hall3(); paintHoldTimer(); setTimeout(() => { const D = $("#dr"); D && D.remove() }, 6000)
         }
         const PR = ["rotateX(-38deg) translateZ(-20px)", "rotateY(180deg) rotateX(-22deg) translateY(-40px)", "rotateX(-24deg) translateY(30px) scale(1.2)", "rotateX(-72deg) translateY(-10px)"];
