@@ -6552,7 +6552,7 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
     function fetchBlobUrl(url, onProgress) {
         if (BLOBS[url]) return Promise.resolve(BLOBS[url]);
         return download(url, onProgress).catch(function (e) {
-            if (/\/CinemaMobile\//i.test(url)) return download(url.replace("/CinemaMobile/", "/Cinema/"), onProgress);
+            if (/\/Cinema(?:Mobile|HD)\//i.test(url)) return download(url.replace(/\/Cinema(?:Mobile|HD)\//i, "/Cinema/"), onProgress);
             throw e;
         }).then(function (blob) { return (BLOBS[url] = URL.createObjectURL(blob)) });
     }
@@ -6609,8 +6609,8 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
     var orig = window.CW_ABS || function (u) { return u };
     window.CW_ABS = function (u) {
         u = u || "";
-        if (window.CW_PHONE) u = u.replace(/^\/Cinema\/(?:mobile\/)?/i, "/CinemaMobile/");
-        if (window.CW_BASE && /^\/CinemaMobile\//i.test(u)) return window.CW_BASE + u;
+        if (window.CW_PHONE) u = u.replace(/^\/Cinema\/(?:mobile\/)?/i, "/CinemaMobile/"); else u = u.replace(/^\/Cinema\/(varanasi-screen1\.mp4)/i, "/CinemaHD/$1");
+        if (window.CW_BASE && /^\/Cinema(?:Mobile|HD)\//i.test(u)) return window.CW_BASE + u;
         return orig(u);
     };
     document.addEventListener("error", function (e) {
