@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://cine-world-wegg.onrender.com/api/:path*" },
+    { "source": "/admin", "destination": "https://cine-world-wegg.onrender.com/admin" },
+    { "source": "/Cinema/:path*", "destination": "https://cine-world-wegg.onrender.com/Cinema/:path*" }
+  ]
+}
