@@ -4663,15 +4663,15 @@
         }
         // Local trailer files served by Express from the project-level Cinema folder.
         // Screen index -> absolute URL. Spaces in filenames are URL-encoded.
-        window.CW_VIDEOS = { 0: "/Cinema/varanasi-screen1.mp4", 2: "/Cinema/ramayan%20trailer%20kk.mp4", 4: "/Cinema/jumanji-trailer.mp4" };
+        window.CW_BASE = /vercel\.app$/.test(location.hostname) ? "https://cine-world-wegg.onrender.com" : ""; window.CW_ABS = u => (window.CW_BASE && /^\/Cinema\//i.test(u || "")) ? window.CW_BASE + u : u; window.CW_VIDEOS = { 0: "/Cinema/varanasi-screen1.mp4", 2: "/Cinema/ramayan%20trailer%20kk.mp4", 4: "/Cinema/jumanji-trailer.mp4" };
         function directYoutubePlayer(i, movie) {
             const configured = String(movie && movie.trailer || "").trim();
             if (configured) {
-                if (/\/Cinema\//i.test(configured) || /\.(mp4|webm|ogg|mov)(?:\?|$)/i.test(configured)) return `<div class="direct-yt"><video src="${esc(configured)}" controls playsinline preload="metadata" aria-label="${esc(movie.t)} trailer"></video></div>`;
+                if (/\/Cinema\//i.test(configured) || /\.(mp4|webm|ogg|mov)(?:\?|$)/i.test(configured)) return `<div class="direct-yt"><video src="${window.CW_ABS(esc(configured))}" controls playsinline preload="metadata" aria-label="${esc(movie.t)} trailer"></video></div>`;
                 const url = youtubeEmbedUrl(configured);
                 if (url) return `<div class="direct-yt"><iframe src="${url}" title="${esc(movie.t)} official trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
             }
-            if (window.CW_VIDEOS[i]) return `<div class="direct-yt"><video src="${encodeURI(window.CW_VIDEOS[i])}" controls playsinline preload="metadata" aria-label="Trailer"></video></div>`;
+            if (window.CW_VIDEOS[i]) return `<div class="direct-yt"><video src="${window.CW_ABS(encodeURI(window.CW_VIDEOS[i]))}" controls playsinline preload="metadata" aria-label="Trailer"></video></div>`;
             const url = youtubeEmbedUrl(YOUTUBE_URLS[i]);
             return url ? `<div class="direct-yt"><iframe src="${url}" title="Screen ${i + 1} movie teaser" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : `<div class="yt-url-needed">Trailer coming soon.</div>`;
         }
@@ -4948,7 +4948,7 @@
                     // Do not set crossOrigin for a locally bundled MP4 opened from file://; it can block playback.
                     screenVideo = document.createElement("video");
                     // Load the MP4 from the Express /Cinema static route.
-                    screenVideo.src = (window.CW_PICKED && window.CW_PICKED[S.m]) || M[S.m].trailer || window.CW_VIDEOS[S.m];
+                    if (window.CW_BASE) screenVideo.crossOrigin = "anonymous"; screenVideo.src = window.CW_ABS((window.CW_PICKED && window.CW_PICKED[S.m]) || M[S.m].trailer || window.CW_VIDEOS[S.m]);
                     screenVideo.preload = "auto";
                     screenVideo.playsInline = true;
                     screenVideo.muted = true; // muted autoplay is allowed by most browsers; sound can be enabled by the user.
