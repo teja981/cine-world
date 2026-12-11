@@ -5139,7 +5139,7 @@
                 RG.push(t => {
                     if (!ana3) { anaK = 0; return }
                     anaK += (1 - anaK) * .06; anaMesh.visible = true; cy.visible = false; pts.visible = true;
-                    anaU.amt.value = .016 * anaK; anaU.par.value = -cm.position.x * .0035 * anaK; anaMap.updateMatrix();
+                    { const m = screenMaterial.map; if (m && m !== anaU.map.value) { m.matrixAutoUpdate = true; anaU.map.value = m; anaU.uvT.value = m.matrix; } } anaU.amt.value = .016 * anaK; anaU.par.value = -cm.position.x * .0035 * anaK; anaU.map.value.updateMatrix();
                     const k = 1 - .03 * anaK; anaMesh.scale.set(k, 1, k);
                     for (let i = 0; i < NP; i++) {
                         const p = pb[i], u = (p.o + t * .001 * p.sp) % 1, e = u * u * (3 - 2 * u), x0 = Math.sin(p.th) * R0, z0 = zc3 + Math.cos(p.th) * R0;
