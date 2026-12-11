@@ -6514,16 +6514,37 @@ body.cw-idle .cam, body.cw-idle .screen-controls, body.cw-idle .hn, body.cw-idle
     function lightsOff() { var h = hall(); if (h) h.classList.add("dim") }
     function lightsOn() { var h = hall(); if (h) h.classList.remove("dim") }
     function label(t) { var b = document.querySelector(".screen-controls [data-a=screenplay]"); if (b) b.textContent = t }
+    function resume(v) {
+        if (v.__cwRec) return; v.__cwRec = 1;
+        var t = v.__cwLast || 0;
+        function onMeta() {
+            v.removeEventListener("loadedmetadata", onMeta);
+            try { v.currentTime = t } catch (e) { }
+            v.play().catch(function () { });
+            setTimeout(function () { v.__cwRec = 0 }, 2000);
+        }
+        v.addEventListener("loadedmetadata", onMeta);
+        v.load();
+    }
     function attach(v) {
-        if (v.__cwShow) return; v.__cwShow = 1; v.loop = false;
+        if (v.__cwShow) return; v.__cwShow = 1; v.loop = false; v.preload = "auto"; v.__cwTick = Date.now();
+        v.addEventListener("timeupdate", function () {
+            v.__cwTick = Date.now();
+            if (!v.seeking && v.currentTime > 0) v.__cwLast = v.currentTime;
+        });
         v.addEventListener("play", function () { if (v.currentTime < 1) lightsOff(); label("\u2161 Pause trailer") });
         v.addEventListener("ended", function () {
+            if (v.duration && v.currentTime < v.duration - 2) { resume(v); return }
             lightsOn(); label("\u25B6 Play trailer"); clearTimeout(v.__cwT);
             v.__cwT = setTimeout(function () {
                 if (window.CW_SCREEN_VIDEO !== v || !hall()) return;
-                v.currentTime = 0; v.play().catch(function () { });
+                v.__cwLast = 0; v.currentTime = 0; v.play().catch(function () { });
             }, GAP);
         });
+        var dog = setInterval(function () {
+            if (!v.isConnected) { clearInterval(dog); return }
+            if (!v.paused && !v.ended && v.readyState < 3 && Date.now() - v.__cwTick > 8000) resume(v);
+        }, 2000);
         if (!v.paused && v.currentTime < 1) lightsOff();
     }
     setInterval(function () { var v = window.CW_SCREEN_VIDEO; if (v) attach(v) }, 400);
