@@ -1119,8 +1119,10 @@ admin.use(
 
 admin.use(auth, adminOnly);
 
-// Admin-only trailer upload, stored permanently in Cloudinary.
-const cloudinary = require("cloudinary").v2;
+// Admin-only trailer upload, stored in MongoDB Atlas (GridFS).
+const { pipeline } = require("stream/promises");
+const trailerBucket = () =>
+  new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "trailers" });
 
 const trailerUpload = multer({
   dest: require("os").tmpdir(),
@@ -1136,13 +1138,15 @@ admin.post("/trailers", (req, res) => {
     if (error) return res.status(400).json({ error: error.message });
     if (!req.file) return res.status(400).json({ error: "Choose a trailer video first" });
     try {
-      const result = await cloudinary.uploader.upload(req.file.path, {
-        resource_type: "video",
-        folder: "trailers",
+      const type = req.file.mimetype;
+      const ext = type === "video/quicktime" ? "mov" : type.split("/")[1];
+      const stream = trailerBucket().openUploadStream(req.file.originalname, {
+        metadata: { contentType: type },
       });
-      res.status(201).json({ url: result.secure_url, size: req.file.size });
+      await pipeline(fs.createReadStream(req.file.path), stream);
+      res.status(201).json({ url: "/Cinema/db-" + stream.id + "." + ext, size: req.file.size });
     } catch (e) {
-      console.error("Cloudinary upload:", e.message);
+      console.error("Trailer upload:", e.message);
       res.status(502).json({ error: "Trailer upload failed. Check the Render logs." });
     } finally {
       fs.unlink(req.file.path, () => {});
@@ -1404,6 +1408,38 @@ admin.put("/config", async (req, res) => {
 app.use("/api/admin", admin);
 
 /* ---------- Static Files ---------- */
+app.get("/Cinema/:name", async (req, res, next) => {
+  const m = /^db-([a-f0-9]{24})\.(mp4|webm|ogg|mov)$/.exec(req.params.name);
+  if (!m) return next();
+  try {
+    const id = new mongoose.mongo.ObjectId(m[1]);
+    const file = await trailerBucket().find({ _id: id }).next();
+    if (!file) return res.sendStatus(404);
+    const size = file.length;
+    let start = 0, end = size - 1;
+    const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (r && (r[1] || r[2])) {
+      if (r[1]) {
+        start = Number(r[1]);
+        if (r[2]) end = Math.min(Number(r[2]), end);
+      } else {
+        start = Math.max(size - Number(r[2]), 0);
+      }
+      if (start > end) return res.status(416).set("Content-Range", "bytes */" + size).end();
+      res.status(206).set("Content-Range", "bytes " + start + "-" + end + "/" + size);
+    }
+    res.set({
+      "Content-Type": file.metadata.contentType,
+      "Content-Length": String(end - start + 1),
+      "Accept-Ranges": "bytes",
+    });
+    if (req.method === "HEAD") return res.end();
+    pipeline(trailerBucket().openDownloadStream(id, { start, end: end + 1 }), res).catch(() => {});
+  } catch (e) {
+    next(e);
+  }
+});
+
 app.use("/CinemaHD", express.static(path.join(__dirname, "CinemaHD"), { maxAge: "7d" }));
 app.use("/CinemaMobile", express.static(path.join(__dirname, "CinemaMobile"), { maxAge: "7d" }));
 
