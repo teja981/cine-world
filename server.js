@@ -1119,56 +1119,34 @@ admin.use(
 
 admin.use(auth, adminOnly);
 
-// Admin-only trailer upload. Videos are stored outside MongoDB and streamed by Express.
-const trailerDir = path.join(__dirname, "Cinema");
-fs.mkdirSync(trailerDir, { recursive: true });
+// Admin-only trailer upload, stored permanently in Cloudinary.
+const cloudinary = require("cloudinary").v2;
 
 const trailerUpload = multer({
-  storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, trailerDir),
-    filename: (req, file, cb) => {
-      const raw = String(req.body.movieTitle || "movie")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "")
-        .slice(0, 45) || "movie";
-
-      const ext = path.extname(file.originalname).toLowerCase() || ".mp4";
-
-      cb(null, `${raw}-trailer-${Date.now()}${ext}`);
-    },
-  }),
-  limits: {
-    fileSize: 150 * 1024 * 1024,
-  },
-  fileFilter: (_req, file, cb) => {
-    if (/^video\/(mp4|webm|ogg|quicktime)$/.test(file.mimetype)) {
-      return cb(null, true);
-    }
-
-    cb(new Error("Upload an MP4, WebM, OGG or MOV video"));
-  },
+  dest: require("os").tmpdir(),
+  limits: { fileSize: 100 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) =>
+    /^video\/(mp4|webm|ogg|quicktime)$/.test(file.mimetype)
+      ? cb(null, true)
+      : cb(new Error("Upload an MP4, WebM, OGG or MOV video")),
 });
 
 admin.post("/trailers", (req, res) => {
-  trailerUpload.single("trailer")(req, res, (error) => {
-    if (error) {
-      return res.status(400).json({
-        error: error.message || "Trailer upload failed",
+  trailerUpload.single("trailer")(req, res, async (error) => {
+    if (error) return res.status(400).json({ error: error.message });
+    if (!req.file) return res.status(400).json({ error: "Choose a trailer video first" });
+    try {
+      const result = await cloudinary.uploader.upload(req.file.path, {
+        resource_type: "video",
+        folder: "trailers",
       });
+      res.status(201).json({ url: result.secure_url, size: req.file.size });
+    } catch (e) {
+      console.error("Cloudinary upload:", e.message);
+      res.status(502).json({ error: "Trailer upload failed. Check the Render logs." });
+    } finally {
+      fs.unlink(req.file.path, () => {});
     }
-
-    if (!req.file) {
-      return res.status(400).json({
-        error: "Choose a trailer video first",
-      });
-    }
-
-    res.status(201).json({
-      url: `/Cinema/${encodeURIComponent(req.file.filename)}`,
-      filename: req.file.filename,
-      size: req.file.size,
-    });
   });
 });
 
